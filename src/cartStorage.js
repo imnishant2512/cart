@@ -1,4 +1,4 @@
-import { products, startingCart } from './products';
+import { products } from './products';
 
 const STORAGE_KEY = 'cart';
 
@@ -18,12 +18,13 @@ const isValidCart = (saved) =>
   saved.every((entry) => entry && Number.isInteger(entry.qty) && entry.qty >= 1) &&
   new Set(saved.map(({ id }) => id)).size === saved.length;
 
+// The cart is empty if nothing usable has been saved.
 const readSavedCart = () => {
   try {
     const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
-    return isValidCart(saved) ? saved : startingCart;
+    return isValidCart(saved) ? saved : [];
   } catch (error) {
-    return startingCart;
+    return [];
   }
 };
 
