@@ -1,13 +1,14 @@
 import React from 'react';
 import Cart from './Cart';
 import Navbar from './Navbar';
+import { loadCart, saveCart } from './cartStorage';
 
 class App extends React.Component {
 
   constructor () {
     super();
     this.state = {
-      products: [
+      products: loadCart([
         {
           price: 99,
           title: 'Watch',
@@ -29,7 +30,12 @@ class App extends React.Component {
           img: 'https://images.unsplash.com/photo-1504707748692-419802cf939d?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=1330&q=80',
           id: 3
         }
-      ]
+      ])
+    }
+  }
+  componentDidUpdate (prevProps, prevState) {
+    if (prevState.products !== this.state.products) {
+      saveCart(this.state.products);
     }
   }
   handleIncreaseQuantity = (product) => {
@@ -80,7 +86,7 @@ class App extends React.Component {
           onDecreaseQuantity={this.handleDecreaseQuantity}
           onDeleteProduct={this.handleDeleteProduct}
         />
-        <div style={ {padding: 10, fontSize: 20} }>TOTAL: {this.getCartTotal()} </div>
+        <div style={ {padding: 10, fontSize: 20} }>TOTAL: Rs {this.getCartTotal()} </div>
       </div>
     );
   }

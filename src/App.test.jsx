@@ -6,8 +6,10 @@ import App from './App';
 const button = (name) => screen.getByRole('button', { name });
 const quantities = () =>
   screen.queryAllByText(/^Qty:/).map((el) => Number(el.textContent.replace('Qty:', '')));
-const total = () => Number(screen.getByText(/^TOTAL:/).textContent.replace('TOTAL:', ''));
+const total = () => Number(screen.getByText(/^TOTAL:/).textContent.replace('TOTAL: Rs', ''));
 const count = () => Number(screen.getByRole('img', { name: 'Cart' }).nextSibling.textContent);
+
+beforeEach(() => window.localStorage.clear());
 
 // Starting cart: Watch 99 x 1, Mobile Phone 999 x 10, Laptop 999 x 4
 test('shows the starting quantities, count and total', () => {
@@ -72,4 +74,51 @@ test('changing a quantity does not mutate the previous state', () => {
   userEvent.click(button('Increase quantity of Watch'));
   expect(before[0].qty).toBe(1);
   expect(ref.current.state.products[0].qty).toBe(2);
+});
+
+test('quantities and deletions survive a reload', () => {
+  const { unmount } = render(<App />);
+  userEvent.click(button('Increase quantity of Watch'));
+  userEvent.click(button('Delete Mobile Phone'));
+  unmount();
+
+  render(<App />);
+  expect(screen.queryByText('Mobile Phone')).not.toBeInTheDocument();
+  expect(quantities()).toEqual([2, 4]);
+  expect(total()).toBe(4194);
+});
+
+test('an emptied cart stays empty after a reload', () => {
+  const { unmount } = render(<App />);
+  ['Watch', 'Mobile Phone', 'Laptop'].forEach((title) => userEvent.click(button(`Delete ${title}`)));
+  unmount();
+
+  render(<App />);
+  expect(quantities()).toEqual([]);
+});
+
+test.each(['not json', 'null', '{"id":1}', '[null]', '[{"id":1,"qty":-5},{"id":2,"qty":"x"},{"id":3}]'])(
+  'falls back to the starting quantities when saved data is invalid: %s',
+  (saved) => {
+    window.localStorage.setItem('cart', saved);
+    render(<App />);
+    expect(quantities()).toEqual([1, 10, 4]);
+  }
+);
+
+test('still works when storage is blocked', () => {
+  const blocked = () => {
+    throw new Error('blocked');
+  };
+  const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+  const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+  try {
+    render(<App />);
+    userEvent.click(button('Increase quantity of Watch'));
+    expect(set).toHaveBeenCalled();
+    expect(quantities()).toEqual([2, 10, 4]);
+  } finally {
+    get.mockRestore();
+    set.mockRestore();
+  }
 });
