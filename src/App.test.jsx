@@ -1,9 +1,10 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 
 const button = (name) => screen.getByRole('button', { name });
+const cart = () => within(screen.getByRole('region', { name: 'Your cart' }));
 const quantities = () =>
   screen.queryAllByText(/^Qty:/).map((el) => Number(el.textContent.replace('Qty:', '')));
 const total = () => Number(screen.getByText(/^TOTAL:/).textContent.replace('TOTAL: Rs', ''));
@@ -56,7 +57,7 @@ test('the decrease handler itself never goes below 1', () => {
 test('delete removes the product, and an empty cart totals 0', () => {
   render(<App />);
   userEvent.click(button('Delete Mobile Phone'));
-  expect(screen.queryByText('Mobile Phone')).not.toBeInTheDocument();
+  expect(cart().queryByText('Mobile Phone')).not.toBeInTheDocument();
   expect(count()).toBe(5);
   expect(total()).toBe(4095);
 
@@ -83,7 +84,7 @@ test('quantities and deletions survive a reload', () => {
   unmount();
 
   render(<App />);
-  expect(screen.queryByText('Mobile Phone')).not.toBeInTheDocument();
+  expect(cart().queryByText('Mobile Phone')).not.toBeInTheDocument();
   expect(quantities()).toEqual([2, 4]);
   expect(total()).toBe(4194);
 });
@@ -121,4 +122,40 @@ test('still works when storage is blocked', () => {
     get.mockRestore();
     set.mockRestore();
   }
+});
+
+test('adding a product already in the cart increases its quantity', () => {
+  render(<App />);
+  userEvent.click(button('Add to cart: Watch'));
+  expect(quantities()).toEqual([2, 10, 4]);
+  expect(total()).toBe(14184);
+});
+
+test('a deleted product can be added back, with quantity 1, and stays after a reload', () => {
+  const { unmount } = render(<App />);
+  userEvent.click(button('Delete Mobile Phone'));
+  userEvent.click(button('Add to cart: Mobile Phone'));
+  expect(cart().getByText('Mobile Phone')).toBeInTheDocument();
+  expect(quantities()).toEqual([1, 4, 1]);
+  expect(total()).toBe(5094);
+  unmount();
+
+  render(<App />);
+  expect(quantities()).toEqual([1, 4, 1]);
+});
+
+test('an empty cart says so until something is added', () => {
+  window.localStorage.setItem('cart', '[]');
+  render(<App />);
+  expect(cart().getByText('Your cart is empty.')).toBeInTheDocument();
+  userEvent.click(button('Add to cart: Laptop'));
+  expect(cart().queryByText('Your cart is empty.')).not.toBeInTheDocument();
+  expect(count()).toBe(1);
+});
+
+test('saved products that are no longer sold are left out', () => {
+  window.localStorage.setItem('cart', '[{"id":999,"qty":2},{"id":3,"qty":2}]');
+  render(<App />);
+  expect(quantities()).toEqual([2]);
+  expect(total()).toBe(1998);
 });

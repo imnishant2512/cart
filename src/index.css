@@ -37,3 +37,51 @@ body {
   display: flex;
   flex-direction: column;
 }
+.section h2 {
+  margin: 20px 10px 0;
+  font-size: 22px;
+}
+.section p {
+  margin: 20px 10px;
+  color: #777;
+}
+.product-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin: 20px 10px;
+  padding: 0;
+  list-style: none;
+}
+.product-card {
+  width: 160px;
+}
+.product-card img {
+  display: block;
+  width: 160px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #ccc;
+}
+.product-title {
+  margin-top: 8px;
+  font-size: 18px;
+}
+.product-price {
+  color: #777;
+}
+.product-card button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: #4267b2;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.product-card button:hover {
+  background: #365899;
+}
