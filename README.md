@@ -19,7 +19,7 @@ This opens the app at http://localhost:3000.
 | `npm run build` | Build for production into `build/` |
 | `npm run preview` | Serve the production build locally |
 
-Products and the starting cart are defined in `src/products.js`.
+Products are defined in `src/products.js`.
 
-To get the starting cart back, run `localStorage.removeItem('cart')` in the
-browser console and refresh.
+To clear a saved cart, run `localStorage.removeItem('cart')` in the browser
+console and refresh.

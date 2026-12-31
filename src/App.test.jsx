@@ -10,10 +10,25 @@ const quantities = () =>
 const total = () => Number(screen.getByText(/^TOTAL:/).textContent.replace('TOTAL: Rs', ''));
 const count = () => Number(screen.getByRole('img', { name: 'Cart' }).nextSibling.textContent);
 
-beforeEach(() => window.localStorage.clear());
+// Saved cart for each test: Watch 99 x 1, Mobile Phone 999 x 10, Laptop 999 x 4
+beforeEach(() => {
+  window.localStorage.setItem(
+    'cart',
+    JSON.stringify([{ id: 1, qty: 1 }, { id: 2, qty: 10 }, { id: 3, qty: 4 }])
+  );
+});
+afterEach(() => window.localStorage.clear());
 
-// Starting cart: Watch 99 x 1, Mobile Phone 999 x 10, Laptop 999 x 4
-test('shows the starting quantities, count and total', () => {
+test('the cart starts empty for a first-time visitor', () => {
+  window.localStorage.clear();
+  render(<App />);
+  expect(cart().getByText('Your cart is empty.')).toBeInTheDocument();
+  expect(quantities()).toEqual([]);
+  expect(count()).toBe(0);
+  expect(total()).toBe(0);
+});
+
+test('shows the saved quantities, count and total', () => {
   render(<App />);
   expect(quantities()).toEqual([1, 10, 4]);
   expect(count()).toBe(15);
@@ -99,11 +114,11 @@ test('an emptied cart stays empty after a reload', () => {
 });
 
 test.each(['not json', 'null', '{"id":1}', '[null]', '[{"id":1,"qty":-5},{"id":2,"qty":"x"},{"id":3}]'])(
-  'falls back to the starting quantities when saved data is invalid: %s',
+  'starts empty when saved data is invalid: %s',
   (saved) => {
     window.localStorage.setItem('cart', saved);
     render(<App />);
-    expect(quantities()).toEqual([1, 10, 4]);
+    expect(quantities()).toEqual([]);
   }
 );
 
@@ -115,9 +130,9 @@ test('still works when storage is blocked', () => {
   const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
   try {
     render(<App />);
-    userEvent.click(button('Increase quantity of Watch'));
+    userEvent.click(button('Add to cart: Watch'));
     expect(set).toHaveBeenCalled();
-    expect(quantities()).toEqual([2, 10, 4]);
+    expect(quantities()).toEqual([1]);
   } finally {
     get.mockRestore();
     set.mockRestore();
