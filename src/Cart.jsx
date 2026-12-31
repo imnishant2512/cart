@@ -4,7 +4,9 @@ import CartItem from './CartItem';
 const Cart = (props) => {
   const { products } = props;
   return (
-    <div className="cart">
+    <section className="section cart" aria-labelledby="cart-heading">
+      <h2 id="cart-heading">Your cart</h2>
+      {products.length === 0 && <p>Your cart is empty.</p>}
       {products.map((product) => {
         return (
           <CartItem
@@ -16,7 +18,7 @@ const Cart = (props) => {
           />
         )
       })}
-    </div>
+    </section>
   );
 }
 

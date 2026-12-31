@@ -1,42 +1,31 @@
 import React from 'react';
 import Cart from './Cart';
 import Navbar from './Navbar';
+import ProductList from './ProductList';
 import { loadCart, saveCart } from './cartStorage';
+import { products as catalogue } from './products';
 
 class App extends React.Component {
 
   constructor () {
     super();
     this.state = {
-      products: loadCart([
-        {
-          price: 99,
-          title: 'Watch',
-          qty: 1,
-          img: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=634&q=80',
-          id: 1
-        },
-        {
-          price: 999,
-          title: 'Mobile Phone',
-          qty: 10,
-          img: 'https://images.unsplash.com/photo-1520923642038-b4259acecbd7?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=1306&q=80',
-          id: 2
-        },
-        {
-          price: 999,
-          title: 'Laptop',
-          qty: 4,
-          img: 'https://images.unsplash.com/photo-1504707748692-419802cf939d?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=1330&q=80',
-          id: 3
-        }
-      ])
+      products: loadCart()
     }
   }
   componentDidUpdate (prevProps, prevState) {
     if (prevState.products !== this.state.products) {
       saveCart(this.state.products);
     }
+  }
+  handleAddProduct = (product) => {
+    this.setState(({ products }) => ({
+      products: products.some((item) => item.id === product.id)
+        ? products.map((item) =>
+            item.id === product.id ? { ...item, qty: item.qty + 1 } : item
+          )
+        : [...products, { ...product, qty: 1 }]
+    }));
   }
   handleIncreaseQuantity = (product) => {
     this.changeQuantity(product.id, 1);
@@ -80,6 +69,7 @@ class App extends React.Component {
     return (
       <div className="App">
         <Navbar count={this.getCartCount()} />
+        <ProductList products={catalogue} onAddProduct={this.handleAddProduct} />
         <Cart
           products={products}
           onIncreaseQuantity={this.handleIncreaseQuantity}
