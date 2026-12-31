@@ -1,10 +1,13 @@
 import React from 'react';
+import { CartIcon } from './icons';
 
 const Navbar = (props) => {
   return (
     <div style={styles.nav}>
       <div style={styles.cartIconContainer}>
-        <img style={styles.cartIcon} src="https://image.flaticon.com/icons/svg/2121/2121815.svg" alt="cart-icon" />
+        <span style={styles.cartIcon} role="img" aria-label="Cart">
+          <CartIcon size={32} />
+        </span>
         <span style={styles.cartCount}> {props.count} </span>
       </div>
     </div>
@@ -13,8 +16,10 @@ const Navbar = (props) => {
 
 const styles = {
   cartIcon: {
+    display: 'block',
     height: 32,
-    marginRight: 20
+    marginRight: 20,
+    color: '#fff'
   },
   nav: {
     height: 70,

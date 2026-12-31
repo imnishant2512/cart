@@ -1,0 +1,75 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import App from './App';
+
+const button = (name) => screen.getByRole('button', { name });
+const quantities = () =>
+  screen.queryAllByText(/^Qty:/).map((el) => Number(el.textContent.replace('Qty:', '')));
+const total = () => Number(screen.getByText(/^TOTAL:/).textContent.replace('TOTAL:', ''));
+const count = () => Number(screen.getByRole('img', { name: 'Cart' }).nextSibling.textContent);
+
+// Starting cart: Watch 99 x 1, Mobile Phone 999 x 10, Laptop 999 x 4
+test('shows the starting quantities, count and total', () => {
+  render(<App />);
+  expect(quantities()).toEqual([1, 10, 4]);
+  expect(count()).toBe(15);
+  expect(total()).toBe(14085);
+});
+
+test('increase adds one to that product only', () => {
+  render(<App />);
+  userEvent.click(button('Increase quantity of Watch'));
+  expect(quantities()).toEqual([2, 10, 4]);
+  expect(count()).toBe(16);
+  expect(total()).toBe(14184);
+});
+
+test('decrease removes one from that product only', () => {
+  render(<App />);
+  userEvent.click(button('Decrease quantity of Laptop'));
+  expect(quantities()).toEqual([1, 10, 3]);
+  expect(count()).toBe(14);
+  expect(total()).toBe(13086);
+});
+
+test('quantity stops at 1', () => {
+  render(<App />);
+  const decrease = button('Decrease quantity of Laptop');
+  for (let i = 0; i < 6; i += 1) userEvent.click(decrease);
+  expect(quantities()).toEqual([1, 10, 1]);
+  expect(decrease).toBeDisabled();
+
+  userEvent.click(button('Increase quantity of Laptop'));
+  expect(decrease).toBeEnabled();
+});
+
+test('the decrease handler itself never goes below 1', () => {
+  const ref = React.createRef();
+  render(<App ref={ref} />);
+  ref.current.handleDecreaseQuantity(ref.current.state.products[0]);
+  expect(quantities()).toEqual([1, 10, 4]);
+});
+
+test('delete removes the product, and an empty cart totals 0', () => {
+  render(<App />);
+  userEvent.click(button('Delete Mobile Phone'));
+  expect(screen.queryByText('Mobile Phone')).not.toBeInTheDocument();
+  expect(count()).toBe(5);
+  expect(total()).toBe(4095);
+
+  userEvent.click(button('Delete Watch'));
+  userEvent.click(button('Delete Laptop'));
+  expect(quantities()).toEqual([]);
+  expect(count()).toBe(0);
+  expect(total()).toBe(0);
+});
+
+test('changing a quantity does not mutate the previous state', () => {
+  const ref = React.createRef();
+  render(<App ref={ref} />);
+  const before = ref.current.state.products;
+  userEvent.click(button('Increase quantity of Watch'));
+  expect(before[0].qty).toBe(1);
+  expect(ref.current.state.products[0].qty).toBe(2);
+});

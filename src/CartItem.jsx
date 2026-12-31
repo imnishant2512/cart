@@ -1,4 +1,5 @@
 import React from 'react';
+import { MinusIcon, PlusIcon, TrashIcon } from './icons';
 
 const CartItem = (props) => {
   const { price, title, qty } = props.product;
@@ -11,7 +12,7 @@ const CartItem = (props) => {
   return (
     <div className="cart-item">
       <div className="left-block">
-        <img style={styles.image} src={product.img} />
+        <img style={styles.image} src={product.img} alt={title} />
       </div>
       <div className="right-block">
         <div style={ { fontSize: 25 } }>{title}</div>
@@ -19,24 +20,31 @@ const CartItem = (props) => {
         <div style={ { color: '#777' } }>Qty: {qty} </div>
         <div className="cart-item-actions">
           {/* Buttons */}
-          <img
-            alt="increase"
+          <button
+            type="button"
             className="action-icons"
-            src="https://image.flaticon.com/icons/svg/992/992651.svg"
+            aria-label={`Increase quantity of ${title}`}
             onClick={() => onIncreaseQuantity(product)}
-          />
-          <img
-            alt="decrease"
+          >
+            <PlusIcon />
+          </button>
+          <button
+            type="button"
             className="action-icons"
-            src="https://image.flaticon.com/icons/svg/1665/1665612.svg"
+            aria-label={`Decrease quantity of ${title}`}
+            disabled={qty <= 1}
             onClick={() => onDecreaseQuantity(product)}
-          />
-          <img
-            alt="delete"
+          >
+            <MinusIcon />
+          </button>
+          <button
+            type="button"
             className="action-icons"
-            src="https://image.flaticon.com/icons/svg/1214/1214428.svg"
+            aria-label={`Delete ${title}`}
             onClick={() => onDeleteProduct(product.id)}
-          />
+          >
+            <TrashIcon />
+          </button>
         </div>
       </div>
     </div>
