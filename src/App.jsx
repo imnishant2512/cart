@@ -1,13 +1,14 @@
 import React from 'react';
 import Cart from './Cart';
 import Navbar from './Navbar';
+import { loadCart, saveCart } from './cartStorage';
 
 class App extends React.Component {
 
   constructor () {
     super();
     this.state = {
-      products: [
+      products: loadCart([
         {
           price: 99,
           title: 'Watch',
@@ -29,45 +30,32 @@ class App extends React.Component {
           img: 'https://images.unsplash.com/photo-1504707748692-419802cf939d?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=1330&q=80',
           id: 3
         }
-      ]
+      ])
     }
-    // this.increaseQuantity = this.increaseQuantity.bind(this);
-    // this.testing();
+  }
+  componentDidUpdate (prevProps, prevState) {
+    if (prevState.products !== this.state.products) {
+      saveCart(this.state.products);
+    }
   }
   handleIncreaseQuantity = (product) => {
-    console.log('Heyy please inc the qty of ', product);
-    const { products } = this.state;
-    const index = products.indexOf(product);
-
-    products[index].qty += 1;
-
-    this.setState({
-      products
-    })
+    this.changeQuantity(product.id, 1);
   }
   handleDecreaseQuantity = (product) => {
-    console.log('Heyy please inc the qty of ', product);
-    const { products } = this.state;
-    const index = products.indexOf(product);
-
-    if (products[index].qty === 0) {
-      return;
-    }
-
-    products[index].qty -= 1;
-
-    this.setState({
-      products
-    })
+    this.changeQuantity(product.id, -1);
+  }
+  // Quantity never drops below 1; removing an item is done with delete.
+  changeQuantity = (id, delta) => {
+    this.setState(({ products }) => ({
+      products: products.map((item) =>
+        item.id === id ? { ...item, qty: Math.max(1, item.qty + delta) } : item
+      )
+    }));
   }
   handleDeleteProduct = (id) => {
-    const { products } = this.state;
-
-    const items = products.filter((item) => item.id !== id); // [{}]
-
-    this.setState({
-      products: items
-    })
+    this.setState(({ products }) => ({
+      products: products.filter((item) => item.id !== id)
+    }));
   }
 
   getCartCount = () => {
@@ -85,13 +73,7 @@ class App extends React.Component {
   getCartTotal = () => {
     const { products } = this.state;
 
-    let cartTotal = 0;
-
-    products.map((product) => {
-      cartTotal = cartTotal + product.qty * product.price
-    })
-
-    return cartTotal;
+    return products.reduce((total, product) => total + product.qty * product.price, 0);
   }
   render () {
     const { products } = this.state;
@@ -104,7 +86,7 @@ class App extends React.Component {
           onDecreaseQuantity={this.handleDecreaseQuantity}
           onDeleteProduct={this.handleDeleteProduct}
         />
-        <div style={ {padding: 10, fontSize: 20} }>TOTAL: {this.getCartTotal()} </div>
+        <div style={ {padding: 10, fontSize: 20} }>TOTAL: Rs {this.getCartTotal()} </div>
       </div>
     );
   }
